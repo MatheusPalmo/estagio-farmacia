@@ -12,7 +12,7 @@
    PICTURE: o próprio formulário em etapas, com as folhas A4 ao final
    COLOUR and TYPE: azul-marinho UniFECAF, azul de apoio, verde do logo como acento; Montserrat (a mesma dos modelos)
    LAYOUT: faixa de título, trilha de etapas, uma coluna de campos, folhas de pré-visualização */
-:root{color-scheme:light dark;--bg:light-dark(#f3f6fa,#0b1622);--card:light-dark(#fff,#13212f);--ink:light-dark(#10202f,#e7eef5);--mute:light-dark(#566676,#9fb0c0);--line:light-dark(#d6dee7,#2a3b4c);--navy:#034a7c;--blue:light-dark(#0566a8,#5fb0ea);--green:#1fb265;--warn:light-dark(#a3470b,#ffb27a)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fa,#0b1622);--card:light-dark(#fff,#13212f);--ink:light-dark(#10202f,#e7eef5);--mute:light-dark(#566676,#9fb0c0);--line:light-dark(#d6dee7,#2a3b4c);--navy:#034a7c;--blue:light-dark(#0566a8,#5fb0ea);--green:#1fb265;--warn:light-dark(#c62828,#ff7b7b);--errbg:light-dark(#fdecec,#2e1414)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,Arial,sans-serif;overflow-x:clip}
@@ -80,7 +80,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .calc{border-radius:12px;padding:14px 16px;font-size:14.5px;background:light-dark(#eef4fa,#0f2234);color:var(--mute)}
 .calc.ok{background:light-dark(#e8f8ef,#0d2a1b);color:var(--ink);border:1px solid color-mix(in srgb,var(--green) 45%,transparent)}
-.calc.bad{background:light-dark(#fff3e8,#2b1a0c);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.calc.bad{background:var(--errbg);color:var(--ink);border:1.5px solid var(--warn)}.calc.bad::before{content:'Atenção: ';font-weight:700;color:var(--warn)}
 .calc p{margin:10px 0 0}.calc .btn{margin-inline-start:6px}
 .kv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .kv div{display:flex;flex-direction:column}.kv span{font-size:12.5px;color:var(--mute)}.kv b{font-size:20px;line-height:1.2;white-space:nowrap}
@@ -115,7 +115,12 @@ input.ro{background:light-dark(#f1f4f7,#0c1824);color:var(--mute)}
 .foot{font-size:13px;color:var(--mute);margin:16px 0 30px;text-align:center}
 .foot button{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font-size:13px;padding:4px}
 .check{border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:14.5px}
-.check.bad{background:light-dark(#fff3e8,#2b1a0c);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.check.bad{background:var(--errbg);border:1.5px solid var(--warn)}.check.bad>b:first-child{color:var(--warn)}
+.alert{background:var(--errbg);border:1.5px solid var(--warn);border-radius:12px;padding:12px 16px;margin:0 0 20px;font-size:14.5px}
+.alert b{color:var(--warn)}.alert ul{margin:6px 0 0;padding-left:20px}.alert a{color:inherit;cursor:pointer;text-decoration:underline}
+.ferr{color:var(--warn);font-size:13px;font-weight:600}.ferr:empty{display:none}
+.f.bad input,.f.bad select,.f.bad textarea{border-color:var(--warn);background:var(--errbg)}
+.steps button.err:not(.on) .n{background:var(--warn);border-color:var(--warn);color:#fff}
 .check.good{background:light-dark(#e8f8ef,#0d2a1b);border:1px solid color-mix(in srgb,var(--green) 45%,transparent)}
 .check ul{margin:6px 0 0;padding-left:20px}
 .check a{color:var(--blue);cursor:pointer}
@@ -175,6 +180,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const CH = [[30,'Especificidades regionais e institucionais'],[60,'Especificidades regionais e institucionais'],[170,'Fármacos, medicamentos e assistência farmacêutica'],[340,'Fármacos, medicamentos e assistência farmacêutica'],[255,'Análises clínicas, toxicológicas e de alimentos'],[128,'Análises clínicas, toxicológicas e de alimentos']];
 const AREA = Object.fromEntries(CH.map(([h,a]) => [String(h), a]));
 const MAXD = 6, MAXW = 30;
+const TIMES = []; for (let m = 6*60; m <= 22*60; m += 15) TIMES.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
+const toMin = t => { const [a,b] = t.split(':').map(Number); return a*60 + b; };
+const fromMin = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function saidaOpts(){ if (!d.h_ini) return [['','Escolha primeiro a entrada']]; const a = toMin(d.h_ini), o = [['','Selecione…']];
+ for (let m = a + 15; m <= Math.min(a + 6*60, 23*60+45); m += 15) { const h = (m-a)/60, H = Math.floor(h), M = Math.round((h-H)*60); o.push([fromMin(m), `${fromMin(m)}  (${M ? H+'h'+String(M).padStart(2,'0') : H+'h'} no dia)`]); }
+ return o; }
 const isF = x => x[0] !== 'h' && x[0] !== 'calc';
 const isOn = x => !x[2] || !x[2].when || x[2].when();
 const isReq = x => isF(x) && x[2].req && isOn(x);
@@ -205,11 +216,11 @@ const STEPS = [
   ['s_crf','Nº do registro no CRF',{w:6,req:1,im:'numeric'}],['s_crfuf','CRF de qual estado',{w:6,req:1,opt:['',...UF],def:'SP'}],
   ['s_email','E-mail do supervisor',{w:6,req:1,type:'email'}],['s_fone','Telefone do supervisor',{w:6,req:1,mask:'fone',im:'tel'}],
  ]},
- {id:'cond', t:'Condições', lead:'Escolha a carga horária e informe o início e o término do estágio. Horas por dia, horas por semana e horário de saída são calculados automaticamente (máximo de 6 h por dia e 30 h por semana).', f:[
+ {id:'cond', t:'Condições', lead:'Escolha a carga horária, as datas, os horários e os dias de estágio. A página calcula as horas e confere os limites de 6 h por dia e 30 h por semana.', f:[
   ['h','Carga horária e vigência'],
   ['h_total','Carga horária total do estágio',{w:12,req:1,opt:[['','Selecione…'],...CH.map(([h,a]) => [String(h), `${h} horas – ${a}`])]}],
   ['v_ini','Início do estágio',{w:6,req:1,type:'date'}],['v_fim','Término do estágio',{w:6,req:1,type:'date'}],
-  ['h_ini','Horário de entrada',{w:6,req:1,type:'time',k:1}],['h_fim','Horário de saída',{w:6,req:1,type:'time',k:1,hint:'Máximo de 6 h por dia e 30 h por semana.'}],
+  ['h_ini','Horário de entrada',{w:6,req:1,k:1,opt:[['','Selecione…'],...TIMES.map(t => [t,t])]}],['h_fim','Horário de saída',{w:6,req:1,k:1,opt:saidaOpts,hint:'As opções vão até 6 h depois da entrada. Limite semanal: 30 h.'}],
   ['calc'],
   ['h','Bolsa e benefícios'],
   ['bolsa','Bolsa-auxílio (R$)',{w:6,im:'decimal',ph:'0,00',hint:'Deixe em branco ou 0 se não houver bolsa. O valor por extenso é escrito automaticamente.'}],['transp','A empresa oferece auxílio-transporte?',{w:6,req:1,opt:['','Sim','Não']}],
@@ -262,14 +273,44 @@ const money = v => v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFrac
 
 // ---------- montagem do formulário ----------
 let cur = 0;
+// ---------- validação ----------
+const dig = v => String(v ?? '').replace(/\D/g,'');
+function cpfOk(v){ const c = dig(v); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; for (let t = 9; t < 11; t++) { let s = 0; for (let i = 0; i < t; i++) s += +c[i]*(t+1-i); if (((s*10)%11)%10 !== +c[t]) return false; } return true; }
+function cnpjOk(v){ const c = dig(v); if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false; const dv = n => { const w = n === 12 ? [5,4,3,2,9,8,7,6,5,4,3,2] : [6,5,4,3,2,9,8,7,6,5,4,3,2]; let s = 0; for (let i = 0; i < n; i++) s += +c[i]*w[i]; const r = s%11; return r < 2 ? 0 : 11-r; }; return dv(12) === +c[12] && dv(13) === +c[13]; }
+function fieldErr(k){
+ const val = String(d[k] ?? '').trim(); if (!val) return '';
+ if (k === 'e_cpf') return cpfOk(val) ? '' : 'CPF inválido. Confira os números.';
+ if (k === 'c_cnpj') return cnpjOk(val) ? '' : 'CNPJ inválido. Confira os números.';
+ if (k === 'e_email' || k === 's_email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val) ? '' : 'E-mail inválido.';
+ if (k === 'e_cep' || k === 'c_cep') return dig(val).length === 8 ? '' : 'O CEP precisa ter 8 números.';
+ if (k === 'e_fone' || k === 'c_fone' || k === 's_fone') return [10,11].includes(dig(val).length) ? '' : 'Telefone incompleto: informe DDD + número.';
+ if (k === 's_crf') return /^\d{2,7}$/.test(dig(val)) && dig(val).length === val.replace(/[.\s-]/g,'').length ? '' : 'Use apenas números.';
+ if (k === 'e_nasc') { const t = todayISO(); if (val >= t) return 'A data de nascimento não pode ser hoje nem no futuro.'; const age = (+t.slice(0,4)) - (+val.slice(0,4)) - (t.slice(5) < val.slice(5) ? 1 : 0); if (age < 14 || age > 100) return 'Confira a data de nascimento.'; }
+ if (k === 'v_fim' && mode() !== 'manual' && d.v_ini && val < d.v_ini) return 'O término precisa ser depois do início.';
+ if (k === 'h_fim' && d.h_ini && toMin(val) <= toMin(d.h_ini)) return 'A saída precisa ser depois da entrada.';
+ if (k === 'h_fim' && d.h_ini && toMin(val) - toMin(d.h_ini) > MAXD*60) return 'Máximo de 6 horas por dia.';
+ return '';
+}
+function stepProblems(i){
+ const p = [];
+ STEPS[i].f.forEach(x => { if (!isF(x) || !isOn(x)) return; const k = x[0], val = String(d[k] ?? '').trim();
+  if (x[2].req && !val) p.push([k, `${x[1]}: campo obrigatório`]); else { const m = fieldErr(k); if (m) p.push([k, `${x[1]}: ${m}`]); } });
+ if (STEPS[i].id === 'cond') { const r = calc(); if (r.err) p.push(['calcbox', 'Horas do estágio: ' + r.err]); }
+ return p;
+}
+function showErr(k){ const f = $(`[data-f="${k}"]`); if (!f) return; const m = fieldErr(k) || (f.classList.contains('miss') && !String(d[k] ?? '').trim() ? 'Campo obrigatório.' : ''); f.classList.toggle('bad', !!m); const s = f.querySelector('.ferr'); if (s) s.textContent = m; }
+function alertHTML(p){ return p.length ? `<div class="alert" role="alert"><b>Corrija ${p.length === 1 ? 'este ponto' : `estes ${p.length} pontos`} antes de continuar:</b><ul>${p.map(([k,m]) => `<li><a data-focus="${k}">${esc(m)}</a></li>`).join('')}</ul></div>` : ''; }
+function updAlert(){ const a = $('#alert'); if (a && a.innerHTML) a.innerHTML = alertHTML(stepProblems(cur)); }
 function fieldHTML([k,l,o]){
  const w = o.w ? ' s'+o.w : ''; const val = esc(d[k] ?? '');
  const req = o.req ? ' <i title="obrigatório">*</i>' : '';
  const attrs = `id="${k}" name="${k}" data-k="${k}"${o.im ? ` inputmode="${o.im}"` : ''}${o.ac ? ` autocomplete="${o.ac}"` : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}`;
  const ro = (k === 'v_ini' || k === 'v_fim') && mode() === 'manual' ? ' readonly tabindex="-1" class="ro"' : '';
- const ctl = o.opt ? `<select ${attrs}>${o.opt.map(x => { const [val,lab] = Array.isArray(x) ? x : [x, x || 'Selecione…']; return `<option value="${esc(val)}"${String(d[k]??'') === val ? ' selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`
+ const opts = typeof o.opt === 'function' ? o.opt() : o.opt;
+ const ctl = opts ? `<select ${attrs}>${opts.map(x => { const [val,lab] = Array.isArray(x) ? x : [x, x || 'Selecione…']; return `<option value="${esc(val)}"${String(d[k]??'') === val ? ' selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`
   : `<input type="${o.type || 'text'}" ${attrs}${ro} value="${val}">`;
- return `<div class="f${w}${o.k ? ' k' : ''}" data-f="${k}"><label for="${k}">${esc(l)}${req}</label>${ctl}${o.hint ? `<span class="hint">${esc(o.hint)}</span>` : ''}</div>`;
+ const fe = fieldErr(k);
+ return `<div class="f${w}${o.k ? ' k' : ''}${fe ? ' bad' : ''}" data-f="${k}"><label for="${k}">${esc(l)}${req}</label>${ctl}<span class="ferr" id="err-${k}">${esc(fe)}</span>${o.hint ? `<span class="hint">${esc(o.hint)}</span>` : ''}</div>`;
 }
 // ---------- cálculo automático ----------
 const fmtH = n => String(Math.round(n*100)/100).replace('.',',');
@@ -292,7 +333,7 @@ const mode = () => d.dmode === 'manual' ? 'manual' : 'sem';
 const wdays = () => d.wdays ?? '12345';
 function gen(start, end, limit){
  const out = [], hol = []; if (!start) return {out, hol};
- const m = mode(), wd = wdays(), ex = new Set(d.excl || []), fer = d.nofer !== '0';
+ const m = mode(), wd = wdays(), ex = new Set(d.excl || []), fer = true;
  let x = start, i = 0, g = 0;
  while (g++ < 4000) { if (end && x > end) break; if (limit && out.length >= limit) break;
   let ok = wd.includes(String(pd(x).getDay()));
@@ -323,7 +364,7 @@ function calc(){
  const t0 = hm(d.h_ini), t1 = hm(d.h_fim); r.hasT = t0 != null && t1 != null;
  if (r.tot && r.days.length && !r.err) {
   const cap = Math.min(MAXD, MAXW/maxN); r.cap = cap;
-  const needMin = Math.ceil(r.tot*60 / r.days.length / 5) * 5;  // minutos por dia para cumprir a carga (arredondado a 5 min)
+  const needMin = Math.ceil(r.tot*60 / r.days.length / 15) * 15;  // minutos por dia para cumprir a carga (múltiplo de 15 min)
   r.needDia = needMin/60;
   if (r.tot / r.days.length > cap + 1e-9) {
    const need = Math.ceil(r.tot / (Math.floor(cap*12)/12 || cap));
@@ -332,7 +373,7 @@ function calc(){
    if (r.end6 && r.end6 > (d.v_fim || '')) r.fixFim = r.end6;
   } else if (r.hasT) {
    const mins = t1 - t0, dia = mins/60;
-   const maxCapMin = Math.floor(cap*60/5)*5;
+   const maxCapMin = Math.floor(cap*60/15)*15;
    if (mins <= 0) r.err = 'O horário de saída precisa ser depois do horário de entrada.';
    else if (dia > MAXD + 1e-9) { r.err = `O estágio pode ter no máximo ${MAXD} horas por dia. Das ${d.h_ini} às ${d.h_fim} são ${dur(dia)}.`; r.fixSaida = addTime(d.h_ini, maxCapMin/60); }
    else if (dia*maxN > MAXW + 1e-9) { r.err = `Com ${maxN} dias de estágio na mesma semana, ${dur(dia)} por dia somam ${dur(dia*maxN)} semanais, acima do limite de ${MAXW} horas. Com ${maxN} dias por semana, o máximo é ${dur(maxCapMin/60)} por dia.`; r.fixSaida = addTime(d.h_ini, maxCapMin/60); }
@@ -356,8 +397,7 @@ function daysHTML(){
  const m = mode(), wd = wdays();
  let h = `<label>Dias de estágio <i>*</i></label><div class="seg" role="group">${MODES.map(([k,l]) => `<button type="button" data-mode="${k}" class="${m === k ? 'on' : ''}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>`;
  if (m === 'sem') h += `<div class="wd" role="group" aria-label="Dias da semana">${WD.map(([n,l]) => `<button type="button" data-wd="${n}" class="${wd.includes(String(n)) ? 'on' : ''}" aria-pressed="${wd.includes(String(n))}">${l}</button>`).join('')}</div>`;
- if (m !== 'manual') h += `<label class="cb"><input type="checkbox" id="nofer"${d.nofer !== '0' ? ' checked' : ''}> Não contar feriados nacionais (inclui Carnaval e Corpus Christi)</label>
-  <div class="adder"><span class="hint">Outras datas sem estágio (feriado municipal, folga…)</span><div class="row"><input type="date" id="exadd" aria-label="Data sem estágio"><button type="button" class="btn sm" data-add="excl">Adicionar</button></div>${chips(d.excl, 'excl')}</div>`;
+ if (m !== 'manual') h += `<div class="adder"><span class="hint">Outras datas sem estágio (feriado municipal, folga…)</span><div class="row"><input type="date" id="exadd" aria-label="Data sem estágio"><button type="button" class="btn sm" data-add="excl">Adicionar</button></div>${chips(d.excl, 'excl')}</div>`;
  else h += `<div class="adder"><span class="hint">Adicione cada dia de estágio, inclusive sábados, domingos e feriados. O início e o término são preenchidos com a primeira e a última data.</span><div class="row"><input type="date" id="dtadd" aria-label="Data de estágio"><button type="button" class="btn sm" data-add="dates">Adicionar</button><span class="hint">${(d.dates || []).length} data(s)</span></div>${chips(d.dates, 'dates')}</div>`;
  return h;
 }
@@ -366,7 +406,7 @@ function calcHTML(){
  const fixes = () => { let h = ''; if (r.fixSaida) h += `<button type="button" class="btn sm" data-setsaida="${r.fixSaida}">Usar saída às ${r.fixSaida}</button>`; if (r.fixFim && r.fixFim > (d.v_ini || '')) h += `<button type="button" class="btn sm" data-setfim="${r.fixFim}">Ajustar término para ${br(r.fixFim)}</button>`; if (r.faltam > 0) h += `<span>Adicione mais ${r.faltam} data(s) de estágio.</span>`; return h ? `<div class="row" style="margin-top:10px">${h}</div>` : ''; };
  if (r.err) return `<div class="calc bad">${esc(r.err)}${fixes()}</div>`;
  if (!r.tot || !r.days.length) return `<div class="calc">${m === 'manual' ? 'Escolha a carga horária e adicione as datas de estágio para ver o cálculo das horas.' : 'Escolha a carga horária e as datas de início e término para ver o cálculo das horas.'}</div>`;
- const fer = m !== 'manual' ? (d.nofer !== '0' ? `<p>${r.hol.length ? `Feriados não contados: ${r.hol.map(x => `${br(x).slice(0,5)} (${esc(holName(x))})`).join(', ')}.` : 'Nenhum feriado nacional cai nos dias escolhidos.'} Feriados municipais podem ser retirados em “Outras datas sem estágio”.</p>` : '<p>Feriados estão sendo contados como dias de estágio.</p>') : '';
+ const fer = m !== 'manual' ? `<p>${r.hol.length ? `Feriados nacionais não contados: ${r.hol.map(x => `${br(x).slice(0,5)} (${esc(holName(x))})`).join(', ')}.` : 'Nenhum feriado nacional cai nos dias escolhidos.'} Feriados municipais podem ser retirados em “Outras datas sem estágio”. Se o estágio acontecer em feriado, use “Escolher as datas”.</p>` : '';
  if (!r.dia) {
   const sug = d.h_ini && r.needDia ? addTime(d.h_ini, r.needDia) : '';
   return `<div class="calc"><div class="kv"><div><span>Dias de estágio</span><b>${r.days.length}</b></div><div><span>Semanas</span><b>${r.weeks.length}</b></div><div><span>Mínimo por dia</span><b>${hhmm(r.needDia)}</b></div><div><span>Máximo por dia</span><b>${hhmm(Math.floor(r.cap*12)/12)}</b></div></div>
@@ -406,8 +446,9 @@ function fimHTML(){
  <div class="desk"><div class="sheet"><img class="lg" src="${LOGO}" alt=""><div id="docs"></div></div></div>`;
 }
 function renderSteps(){
- $('#steps').innerHTML = STEPS.map((s,i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}${i < 5 && stepOk(i) ? ' ok' : ''}"${i === cur ? ' aria-current="step"' : ''}><span class="n">${i < 5 && stepOk(i) ? '✓' : i+1}</span>${s.t}</button>`).join('');
+ $('#steps').innerHTML = STEPS.map((s,i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}${i < 5 && stepOk(i) ? ' ok' : ''}${i < 3 && stepBad(i) ? ' err' : ''}"${i === cur ? ' aria-current="step"' : ''}><span class="n">${i < 5 && stepOk(i) ? '✓' : i+1}</span>${s.t}</button>`).join('');
 }
+function stepBad(i){ return stepProblems(i).some(([k,m]) => !m.endsWith('campo obrigatório')); }
 function stepOk(i){ const id = STEPS[i].id; if (id === 'rel' || id === 'pres') { const r = calc(); if (r.err || !r.days.length) return false; return id === 'pres' || r.weeks.every(w => String(d['wd_'+w.k] ?? '').trim()); } if (id === 'cond' && calc().err) return false; return STEPS[i].f.every(x => !isReq(x) || String(d[x[0]] ?? '').trim()); }
 function show(i){
  cur = Math.max(0, Math.min(STEPS.length-1, i));
@@ -415,7 +456,7 @@ function show(i){
  const body = s.custom === 'rel' ? relHTML() : s.custom === 'pres' ? presHTML() : s.custom === 'fim' ? fimHTML()
   : (() => { let h = '', open = false; s.f.forEach(x => { if (x[0] === 'h') { if (open) h += '</div>'; h += `<h3>${esc(x[1])}</h3><div class="grid">`; open = true; } else if (!isOn(x)) {} else if (x[0] === 'calc') h += `<div class="f days" id="daysui">${daysHTML()}</div><div class="f" id="calcbox">${calcHTML()}</div>`; else h += fieldHTML(x); }); return h + (open ? '</div>' : ''); })();
  const fixed = s.id === 'conc' ? `<div class="fixed"><b>Instituição de ensino</b> (preenchido automaticamente): Federal Educacional Ltda. – Centro Universitário UniFECAF, CNPJ 17.238.945/0001-49, Taboão da Serra/SP.</div>` : '';
- $('#panes').innerHTML = `<section class="pane"><h2>${esc(s.t === 'Gerar PDF' ? 'Revisar e gerar os PDFs' : s.t)}</h2><p class="lead">${esc(s.lead)}</p>${fixed}${body}</section>`;
+ $('#panes').innerHTML = `<section class="pane"><h2>${esc(s.t === 'Gerar PDF' ? 'Revisar e gerar os PDFs' : s.t)}</h2><p class="lead">${esc(s.lead)}</p><div id="alert"></div>${fixed}${body}</section>`;
  $('#prev').style.visibility = cur ? 'visible' : 'hidden';
  $('#next').style.visibility = cur < STEPS.length-1 ? 'visible' : 'hidden';
  $('#next').textContent = cur === STEPS.length-2 ? 'Revisar e gerar →' : 'Continuar →';
@@ -430,29 +471,36 @@ $('#form').addEventListener('input', e => {
  if (def && def[2].mask) { el.value = MASK[def[2].mask](el.value); }
  d[k] = el.value;
  if (k === 'e_modal') { if (d.e_modal !== 'Presencial') d.e_periodo = ''; save(); show(cur); setTimeout(() => $('#e_modal')?.focus(), 0); return; }
+ if (k === 'h_ini') { const opts = saidaOpts(); if (d.h_fim && !opts.some(o => o[0] === d.h_fim)) d.h_fim = ''; const sel = $('#h_fim'); if (sel) sel.innerHTML = opts.map(([v2,l2]) => `<option value="${esc(v2)}"${(d.h_fim||'') === v2 ? ' selected' : ''}>${esc(l2)}</option>`).join(''); }
  if (['h_total','v_ini','v_fim','h_ini','h_fim'].includes(k)) { const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); }
- el.closest('.f')?.classList.remove('miss');
- save(); renderSteps();
+ if (el.closest('.f')?.classList.contains('bad') || el.tagName === 'SELECT') showErr(k);
+ if (String(d[k] ?? '').trim()) el.closest('.f')?.classList.remove('miss');
+ if (k === 'h_ini') showErr('h_fim'); if (k === 'v_ini') showErr('v_fim');
+ save(); renderSteps(); updAlert();
 });
 $('#form').addEventListener('submit', e => e.preventDefault());
-$('#form').addEventListener('change', e => { if (e.target.id === 'nofer') { d.nofer = e.target.checked ? '1' : '0'; save(); refreshCalc(); } });
 function refreshCalc(){ const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); ['v_ini','v_fim'].forEach(k => { const i = $('#'+k); if (i && d[k] && i.value !== d[k]) i.value = d[k]; }); renderSteps(); }
 $('#form').addEventListener('click', e => {
  const md = e.target.closest('[data-mode]'); if (md) { d.dmode = md.dataset.mode; save(); show(cur); return; }
  const w = e.target.closest('[data-wd]'); if (w) { const n = w.dataset.wd; let s = wdays(); s = s.includes(n) ? s.replace(n,'') : s + n; d.wdays = s.split('').sort().join(''); save(); const u = $('#daysui'); u.innerHTML = daysHTML(); refreshCalc(); return; }
  const ad = e.target.closest('[data-add]'); if (ad) { const kind = ad.dataset.add, inp = $(kind === 'dates' ? '#dtadd' : '#exadd'); if (!inp.value) { inp.focus(); return; } const arr = new Set(d[kind] || []); arr.add(inp.value); d[kind] = [...arr].sort(); save(); show(cur); setTimeout(() => $(kind === 'dates' ? '#dtadd' : '#exadd')?.focus(), 0); return; }
  const rm = e.target.closest('[data-rm]'); if (rm) { const kind = rm.dataset.rm; d[kind] = (d[kind] || []).filter(x => x !== rm.dataset.v); save(); show(cur); return; }
- const sa = e.target.closest('[data-setsaida]'); if (sa) { d.h_fim = sa.dataset.setsaida; const i = $('#h_fim'); if (i) i.value = d.h_fim; i?.closest('.f')?.classList.remove('miss'); const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); save(); renderSteps(); return; }
- const f = e.target.closest('[data-setfim]'); if (f) { d.v_fim = f.dataset.setfim; const i = $('#v_fim'); if (i) i.value = d.v_fim; const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); save(); renderSteps(); return; }
- const g = e.target.closest('[data-go]'); if (g) { show(+g.dataset.go); scrollTop(); }
+ const sa = e.target.closest('[data-setsaida]'); if (sa) { d.h_fim = sa.dataset.setsaida; const i = $('#h_fim'); if (i) i.value = d.h_fim; i?.closest('.f')?.classList.remove('miss'); showErr('h_fim'); const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); save(); renderSteps(); updAlert(); return; }
+ const f = e.target.closest('[data-setfim]'); if (f) { d.v_fim = f.dataset.setfim; const i = $('#v_fim'); if (i) i.value = d.v_fim; const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); showErr('v_fim'); save(); renderSteps(); updAlert(); return; }
+ const g = e.target.closest('[data-go]'); if (g) { show(+g.dataset.go); scrollTop(); return; }
+ const fo = e.target.closest('[data-focus]'); if (fo) { const k = fo.dataset.focus, el = k === 'calcbox' ? $('#calcbox') : $('#'+k); if (el) { el.scrollIntoView({block:'center', behavior:'smooth'}); if (el.focus) el.focus({preventScroll:true}); } }
 });
 $('#steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(+b.dataset.i); scrollTop(); } });
 $('#prev').onclick = () => { show(cur-1); scrollTop(); };
 $('#next').onclick = () => {
- const miss = STEPS[cur].f.filter(x => isReq(x) && !String(d[x[0]] ?? '').trim());
- miss.forEach(x => $(`[data-f="${x[0]}"]`)?.classList.add('miss'));
+ const p = cur < 3 ? stepProblems(cur) : [];
+ if (p.length) {
+  p.forEach(([k]) => { const f = $(`[data-f="${k}"]`); if (f) { f.classList.add('miss'); showErr(k); } });
+  $('#alert').innerHTML = alertHTML(p); $('#alert').scrollIntoView({block:'center', behavior:'smooth'}); return;
+ }
  show(cur+1); scrollTop();
 };
+$('#form').addEventListener('focusout', e => { const k = e.target.dataset?.k; if (k) showErr(k); });
 function scrollTop(){ $('.card').scrollIntoView({block:'start', behavior:'smooth'}); }
 
 // rodapé: limpar dados
@@ -466,11 +514,10 @@ function foot(armed){
 
 // ---------- verificação ----------
 function renderCheck(){
- const miss = []; STEPS.forEach((s,i) => s.f.forEach(x => { if (isReq(x) && !String(d[x[0]] ?? '').trim()) miss.push([i,x[1]]); }));
+ const miss = []; [0,1,2].forEach(i => stepProblems(i).forEach(([k,m]) => miss.push([i,m])));
  const rc = calc(); const noDesc = rc.weeks.map((w,i) => String(d['wd_'+w.k] ?? '').trim() ? 0 : i+1).filter(Boolean);
- if (rc.err) miss.unshift([2, 'Cálculo das horas – ' + rc.err]);
  let h = '';
- if (miss.length) h += `<div class="check bad"><b>Faltam ${miss.length} campo${miss.length > 1 ? 's' : ''} obrigatório${miss.length > 1 ? 's' : ''}.</b> Você pode gerar mesmo assim (ficará uma linha em branco para preencher à mão), mas o ideal é completar:<ul>${miss.slice(0,8).map(([i,l]) => `<li><a data-go="${i}">${esc(STEPS[i].t)}: ${esc(l)}</a></li>`).join('')}${miss.length > 8 ? `<li>e mais ${miss.length-8}…</li>` : ''}</ul></div>`;
+ if (miss.length) h += `<div class="check bad"><b>Há ${miss.length} ponto${miss.length > 1 ? 's' : ''} a corrigir antes de imprimir.</b> Campos em branco saem como uma linha para preencher à mão, mas o ideal é corrigir tudo:<ul>${miss.slice(0,8).map(([i,l]) => `<li><a data-go="${i}">${esc(STEPS[i].t)}: ${esc(l)}</a></li>`).join('')}${miss.length > 8 ? `<li>e mais ${miss.length-8}…</li>` : ''}</ul></div>`;
  else h += `<div class="check good"><b>Tudo preenchido.</b> Confira as folhas abaixo e baixe os PDFs.</div>`;
  if (noDesc.length) h += `<div class="check bad" style="margin-top:-8px">Relatório: a descrição da${noDesc.length > 1 ? 's semanas' : ' semana'} ${noDesc.join(', ')} está vazia. <a data-go="3">Preencher</a></div>`;
  $('#chk').innerHTML = h;
