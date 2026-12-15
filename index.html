@@ -208,7 +208,8 @@ const STEPS = [
  {id:'cond', t:'Condições', lead:'Escolha a carga horária e informe o início e o término do estágio. Horas por dia, horas por semana e horário de saída são calculados automaticamente (máximo de 6 h por dia e 30 h por semana).', f:[
   ['h','Carga horária e vigência'],
   ['h_total','Carga horária total do estágio',{w:12,req:1,opt:[['','Selecione…'],...CH.map(([h,a]) => [String(h), `${h} horas – ${a}`])]}],
-  ['v_ini','Início do estágio',{w:4,req:1,type:'date'}],['v_fim','Término do estágio',{w:4,req:1,type:'date'}],['h_ini','Horário de entrada',{w:4,req:1,type:'time'}],
+  ['v_ini','Início do estágio',{w:6,req:1,type:'date'}],['v_fim','Término do estágio',{w:6,req:1,type:'date'}],
+  ['h_ini','Horário de entrada',{w:6,req:1,type:'time',k:1}],['h_fim','Horário de saída',{w:6,req:1,type:'time',k:1,hint:'Máximo de 6 h por dia e 30 h por semana.'}],
   ['calc'],
   ['h','Bolsa e benefícios'],
   ['bolsa','Bolsa-auxílio (R$)',{w:6,im:'decimal',ph:'0,00',hint:'Deixe em branco ou 0 se não houver bolsa. O valor por extenso é escrito automaticamente.'}],['transp','A empresa oferece auxílio-transporte?',{w:6,req:1,opt:['','Sim','Não']}],
@@ -272,6 +273,8 @@ function fieldHTML([k,l,o]){
 }
 // ---------- cálculo automático ----------
 const fmtH = n => String(Math.round(n*100)/100).replace('.',',');
+function dur(h){ const m = Math.round(h*60), H = Math.floor(m/60), M = m%60; return M ? (H ? `${H} ${H === 1 ? 'hora' : 'horas'} e ${M} minutos` : `${M} minutos`) : `${H} ${H === 1 ? 'hora' : 'horas'}`; }
+function hhmm(h){ const m = Math.round(h*60), H = Math.floor(m/60), M = m%60; return M ? `${H}h${String(M).padStart(2,'0')}` : `${H}h`; }
 const wdAbbr = ['dom','seg','ter','qua','qui','sex','sáb'];
 const WD = [[1,'Seg','segundas'],[2,'Ter','terças'],[3,'Qua','quartas'],[4,'Qui','quintas'],[5,'Sex','sextas'],[6,'Sáb','sábados'],[0,'Dom','domingos']];
 const MODES = [['sem','Dias fixos da semana'],['manual','Escolher as datas']];
@@ -316,18 +319,36 @@ function calc(){
   const per = wdays().length; const dcap = Math.floor(Math.min(MAXD, MAXW/per)*2)/2;
   if (dcap > 0) { r.min = Math.ceil(r.tot/dcap); const g = gen(d.v_ini, '', r.min); if (g.out.length === r.min) r.end6 = g.out.at(-1); r.dcap = dcap; }
  }
+ const hm = t => { if (!t) return null; const [x,y] = t.split(':').map(Number); return x*60 + y; };
+ const t0 = hm(d.h_ini), t1 = hm(d.h_fim); r.hasT = t0 != null && t1 != null;
  if (r.tot && r.days.length && !r.err) {
-  const cap = Math.min(MAXD, MAXW/maxN), raw = r.tot / r.days.length;
-  if (raw > cap + 1e-9) {
-   const need = Math.ceil(r.tot / (Math.floor(cap*4)/4 || cap));
-   r.err = cap < MAXD ? `Com ${maxN} dias de estágio na mesma semana, o limite de ${MAXW} h semanais permite no máximo ${fmtH(cap)} h por dia. Para ${r.tot} horas são necessários cerca de ${need} dias de estágio; o período tem ${r.days.length}.`
+  const cap = Math.min(MAXD, MAXW/maxN); r.cap = cap;
+  const needMin = Math.ceil(r.tot*60 / r.days.length / 5) * 5;  // minutos por dia para cumprir a carga (arredondado a 5 min)
+  r.needDia = needMin/60;
+  if (r.tot / r.days.length > cap + 1e-9) {
+   const need = Math.ceil(r.tot / (Math.floor(cap*12)/12 || cap));
+   r.err = cap < MAXD ? `Com ${maxN} dias de estágio na mesma semana, o limite de ${MAXW} h semanais permite no máximo ${dur(cap)} por dia. Para ${r.tot} horas são necessários cerca de ${need} dias de estágio; o período tem ${r.days.length}.`
     : `Para ${r.tot} horas, com no máximo ${MAXD} horas por dia, são necessários pelo menos ${Math.ceil(r.tot/MAXD)} dias de estágio. O período escolhido tem ${r.days.length}.`;
-  } else {
-   let dia = Math.ceil(raw*2)/2; if (dia > cap) dia = Math.ceil(raw*4)/4; if (dia > cap) dia = Math.ceil(raw*100)/100;
-   r.dia = dia; r.sem = Math.round(dia*maxN*100)/100;
+   if (r.end6 && r.end6 > (d.v_fim || '')) r.fixFim = r.end6;
+  } else if (r.hasT) {
+   const mins = t1 - t0, dia = mins/60;
+   const maxCapMin = Math.floor(cap*60/5)*5;
+   if (mins <= 0) r.err = 'O horário de saída precisa ser depois do horário de entrada.';
+   else if (dia > MAXD + 1e-9) { r.err = `O estágio pode ter no máximo ${MAXD} horas por dia. Das ${d.h_ini} às ${d.h_fim} são ${dur(dia)}.`; r.fixSaida = addTime(d.h_ini, maxCapMin/60); }
+   else if (dia*maxN > MAXW + 1e-9) { r.err = `Com ${maxN} dias de estágio na mesma semana, ${dur(dia)} por dia somam ${dur(dia*maxN)} semanais, acima do limite de ${MAXW} horas. Com ${maxN} dias por semana, o máximo é ${dur(maxCapMin/60)} por dia.`; r.fixSaida = addTime(d.h_ini, maxCapMin/60); }
+   else if (dia*r.days.length < r.tot - 1e-9) {
+    r.err = `Das ${d.h_ini} às ${d.h_fim} são ${dur(dia)} por dia. Em ${r.days.length} dias de estágio isso soma ${dur(dia*r.days.length)}, abaixo das ${r.tot} horas exigidas.`;
+    if (needMin <= maxCapMin) r.fixSaida = addTime(d.h_ini, needMin/60);
+    if (mode() !== 'manual' && d.v_ini) { const g = gen(d.v_ini, '', Math.ceil(r.tot/dia - 1e-9)); if (g.out.length) r.fixFim = g.out.at(-1); }
+    else r.faltam = Math.ceil(r.tot/dia - 1e-9) - r.days.length;
+   } else {
+    r.dia = dia; r.sem = dia*maxN;
+    if (mode() !== 'manual' && d.v_ini) { const g = gen(d.v_ini, '', Math.ceil(r.tot/dia - 1e-9)); if (g.out.length && g.out.at(-1) !== d.v_fim) r.fixFim = g.out.at(-1); }
+   }
   }
- } else if (!r.err && r.tot && (m === 'manual' || (d.v_ini && d.v_fim)) && !r.days.length) r.err = m === 'manual' ? '' : 'O período escolhido não tem nenhum dia de estágio com essa escolha de dias.';
- d.h_dia = r.dia ? fmtH(r.dia) : ''; d.h_sem = r.sem ? fmtH(r.sem) : ''; d.h_fim = (d.h_ini && r.dia) ? addTime(d.h_ini, r.dia) : '';
+ }
+ if (!r.err && r.tot && (mode() === 'manual' ? false : (d.v_ini && d.v_fim)) && !r.days.length) r.err = 'O período escolhido não tem nenhum dia de estágio com essa escolha de dias.';
+ d.h_dia = r.dia ? dur(r.dia) : ''; d.h_sem = r.sem ? dur(r.sem) : '';
  return r;
 }
 function chips(arr, kind){ return `<div class="chips">${(arr || []).slice().sort().map(x => `<span>${wdAbbr[pd(x).getDay()]} ${br(x)}<button type="button" data-rm="${kind}" data-v="${x}" aria-label="Remover ${br(x)}">×</button></span>`).join('')}</div>`; }
@@ -342,13 +363,19 @@ function daysHTML(){
 }
 function calcHTML(){
  const r = calc(), m = mode();
- if (r.err) return `<div class="calc bad">${esc(r.err)}${r.end6 && r.end6 > d.v_ini && r.end6 !== d.v_fim ? `<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-setfim="${r.end6}">Ajustar término para ${br(r.end6)}</button></div>` : ''}</div>`;
- if (!r.tot || !r.days.length) return `<div class="calc">${m === 'manual' ? 'Escolha a carga horária e adicione as datas de estágio para ver o cálculo das horas.' : 'Escolha a carga horária e as datas de início e término para ver o cálculo das horas.'}${r.end6 ? ` <br>Com ${fmtH(r.dcap)} h por dia, o término seria em <b>${br(r.end6)}</b>. <button type="button" class="btn sm" data-setfim="${r.end6}">Usar esta data</button>` : ''}</div>`;
- const real = Math.round(r.dia*r.days.length*100)/100;
- return `<div class="calc ok"><div class="kv"><div><span>Dias de estágio</span><b>${r.days.length}</b></div><div><span>Semanas</span><b>${r.weeks.length}</b></div><div><span>Horas por dia</span><b>${fmtH(r.dia)} h</b></div><div><span>Horas por semana${r.varies ? ' (máx.)' : ''}</span><b>${fmtH(r.sem)} h</b></div><div><span>Total realizado</span><b>${fmtH(real)} h</b></div></div>
- <p>${esc(dayDesc().replace(/^./, c => c.toUpperCase()))}, de ${br(d.v_ini)} a ${br(d.v_fim)}${d.h_fim ? `, das ${d.h_ini} às ${d.h_fim}` : d.h_ini ? '' : ' (informe o horário de entrada para calcular a saída)'}. ${real > r.tot ? `As horas diárias foram arredondadas para cima, somando ${fmtH(real)} h (mínimo exigido: ${r.tot} h).` : ''}</p>
- ${m !== 'manual' ? (d.nofer !== '0' ? `<p>${r.hol.length ? `Feriados não contados: ${r.hol.map(x => `${br(x).slice(0,5)} (${esc(holName(x))})`).join(', ')}.` : 'Nenhum feriado nacional cai nos dias escolhidos.'} Feriados municipais podem ser retirados em “Outras datas sem estágio”.</p>` : '<p>Feriados estão sendo contados como dias de estágio.</p>') : ''}
- ${r.end6 && r.end6 !== d.v_fim ? `<p>Se preferir estagiar ${fmtH(r.dcap)} h por dia, o término seria em <b>${br(r.end6)}</b>. <button type="button" class="btn sm" data-setfim="${r.end6}">Usar esta data</button></p>` : ''}</div>`;
+ const fixes = () => { let h = ''; if (r.fixSaida) h += `<button type="button" class="btn sm" data-setsaida="${r.fixSaida}">Usar saída às ${r.fixSaida}</button>`; if (r.fixFim && r.fixFim > (d.v_ini || '')) h += `<button type="button" class="btn sm" data-setfim="${r.fixFim}">Ajustar término para ${br(r.fixFim)}</button>`; if (r.faltam > 0) h += `<span>Adicione mais ${r.faltam} data(s) de estágio.</span>`; return h ? `<div class="row" style="margin-top:10px">${h}</div>` : ''; };
+ if (r.err) return `<div class="calc bad">${esc(r.err)}${fixes()}</div>`;
+ if (!r.tot || !r.days.length) return `<div class="calc">${m === 'manual' ? 'Escolha a carga horária e adicione as datas de estágio para ver o cálculo das horas.' : 'Escolha a carga horária e as datas de início e término para ver o cálculo das horas.'}</div>`;
+ const fer = m !== 'manual' ? (d.nofer !== '0' ? `<p>${r.hol.length ? `Feriados não contados: ${r.hol.map(x => `${br(x).slice(0,5)} (${esc(holName(x))})`).join(', ')}.` : 'Nenhum feriado nacional cai nos dias escolhidos.'} Feriados municipais podem ser retirados em “Outras datas sem estágio”.</p>` : '<p>Feriados estão sendo contados como dias de estágio.</p>') : '';
+ if (!r.dia) {
+  const sug = d.h_ini && r.needDia ? addTime(d.h_ini, r.needDia) : '';
+  return `<div class="calc"><div class="kv"><div><span>Dias de estágio</span><b>${r.days.length}</b></div><div><span>Semanas</span><b>${r.weeks.length}</b></div><div><span>Mínimo por dia</span><b>${hhmm(r.needDia)}</b></div><div><span>Máximo por dia</span><b>${hhmm(Math.floor(r.cap*12)/12)}</b></div></div>
+  <p>Para cumprir ${r.tot} horas em ${r.days.length} dias, o estágio precisa ter pelo menos ${dur(r.needDia)} por dia. Informe os horários de entrada e de saída.${sug ? ` Entrando às ${d.h_ini}, a saída mínima é às ${sug}.` : ''}</p>${sug ? `<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-setsaida="${sug}">Usar saída às ${sug}</button></div>` : ''}${fer}</div>`;
+ }
+ const real = r.dia*r.days.length;
+ return `<div class="calc ok"><div class="kv"><div><span>Dias de estágio</span><b>${r.days.length}</b></div><div><span>Semanas</span><b>${r.weeks.length}</b></div><div><span>Horas por dia</span><b>${hhmm(r.dia)}</b></div><div><span>Horas por semana${r.varies ? ' (máx.)' : ''}</span><b>${hhmm(r.sem)}</b></div><div><span>Total realizado</span><b>${hhmm(real)}</b></div></div>
+ <p>${esc(dayDesc().replace(/^./, c => c.toUpperCase()))}, de ${br(d.v_ini)} a ${br(d.v_fim)}, das ${d.h_ini} às ${d.h_fim}. Total de ${dur(real)} no período (mínimo exigido: ${r.tot} horas).</p>
+ ${fer}${r.fixFim ? `<p>${r.fixFim < d.v_fim ? 'Com esse horário, a carga horária já é cumprida' : 'Com esse horário, a carga horária é cumprida'} em <b>${br(r.fixFim)}</b>. <button type="button" class="btn sm" data-setfim="${r.fixFim}">Usar esta data como término</button></p>` : ''}</div>`;
 }
 function needCond(){ return `<div class="check bad">Primeiro escolha a carga horária e defina os dias de estágio na etapa <a data-go="2">Condições</a>.</div>`; }
 function relHTML(){
@@ -403,7 +430,7 @@ $('#form').addEventListener('input', e => {
  if (def && def[2].mask) { el.value = MASK[def[2].mask](el.value); }
  d[k] = el.value;
  if (k === 'e_modal') { if (d.e_modal !== 'Presencial') d.e_periodo = ''; save(); show(cur); setTimeout(() => $('#e_modal')?.focus(), 0); return; }
- if (['h_total','v_ini','v_fim','h_ini'].includes(k)) { const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); }
+ if (['h_total','v_ini','v_fim','h_ini','h_fim'].includes(k)) { const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); }
  el.closest('.f')?.classList.remove('miss');
  save(); renderSteps();
 });
@@ -415,6 +442,7 @@ $('#form').addEventListener('click', e => {
  const w = e.target.closest('[data-wd]'); if (w) { const n = w.dataset.wd; let s = wdays(); s = s.includes(n) ? s.replace(n,'') : s + n; d.wdays = s.split('').sort().join(''); save(); const u = $('#daysui'); u.innerHTML = daysHTML(); refreshCalc(); return; }
  const ad = e.target.closest('[data-add]'); if (ad) { const kind = ad.dataset.add, inp = $(kind === 'dates' ? '#dtadd' : '#exadd'); if (!inp.value) { inp.focus(); return; } const arr = new Set(d[kind] || []); arr.add(inp.value); d[kind] = [...arr].sort(); save(); show(cur); setTimeout(() => $(kind === 'dates' ? '#dtadd' : '#exadd')?.focus(), 0); return; }
  const rm = e.target.closest('[data-rm]'); if (rm) { const kind = rm.dataset.rm; d[kind] = (d[kind] || []).filter(x => x !== rm.dataset.v); save(); show(cur); return; }
+ const sa = e.target.closest('[data-setsaida]'); if (sa) { d.h_fim = sa.dataset.setsaida; const i = $('#h_fim'); if (i) i.value = d.h_fim; i?.closest('.f')?.classList.remove('miss'); const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); save(); renderSteps(); return; }
  const f = e.target.closest('[data-setfim]'); if (f) { d.v_fim = f.dataset.setfim; const i = $('#v_fim'); if (i) i.value = d.v_fim; const b = $('#calcbox'); if (b) b.innerHTML = calcHTML(); save(); renderSteps(); return; }
  const g = e.target.closest('[data-go]'); if (g) { show(+g.dataset.go); scrollTop(); }
 });
@@ -533,7 +561,7 @@ ${INST}${CONC()}
 <p><b>E-mail:</b> ${v('e_email',30)}</p>
 <p class="sec">Condições do estágio:</p><ol>
 <li>Vigência de: ${vd('v_ini')} até ${vd('v_fim')};</li>
-<li>Horário das ${v('h_ini',6)} às ${v('h_fim',6)}, ${dayDesc()}, ${v('h_dia',4)} horas diárias, totalizando ${calc().varies ? 'até ' : ''}${v('h_sem',5)} horas semanais;</li>
+<li>Horário das ${v('h_ini',6)} às ${v('h_fim',6)}, ${dayDesc()}, ${v('h_dia',12)} diárias, totalizando ${calc().varies ? 'até ' : ''}${v('h_sem',12)} semanais;</li>
 <li>Carga horária total: ${v('h_total',5)} HORAS</li>
 <li>Área do estágio: ${AREA[d.h_total] ? esc(AREA[d.h_total].toUpperCase()) : '_'.repeat(30)} (FARMÁCIA)</li>
 <li>Bolsa-auxílio inicial de: R$ ${money(b)} (${extenso(b)});</li>
@@ -649,7 +677,7 @@ async function download(keys, btn, act){
  } catch (e) { console.error(e); if (win) win.close(); status('Algo deu errado ao gerar o PDF. Tente novamente.', true); }
  finally { btns.forEach(b => b.disabled = false); btn.textContent = old; }
 }
-const BLOCKED = 'Neste acesso o download não está liberado pela plataforma onde a página está aberta. Peça ao coordenador o link oficial de preenchimento dos documentos.';
+const BLOCKED = 'Neste acesso o download não está liberado pela plataforma onde a página está aberta. Use o link oficial: matheuspalmo.github.io/estagio-farmacia';
 async function saveFile(name, blob){
  if (EMBED) {
   if (!DL) { status(BLOCKED, true); return; }
