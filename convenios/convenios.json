@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-16T19:00:05-03:00",
- "total": 258,
+ "atualizado": "2026-12-17T05:13:47-03:00",
+ "total": 260,
  "locais": [
   {
    "nome": "Ana Paula Maciel dos Santos LTDA (Farmácia do Trabalhador / Pague Menos)",
@@ -1058,6 +1058,19 @@
    "incluido": "2026-12-16"
   },
   {
+   "nome": "Município de Oriximiná",
+   "cnpj": "",
+   "rua": "Rua Barão do Rio Branco, 2336",
+   "bairro": "Centro",
+   "cep": "68270-000",
+   "cidade": "Oriximiná",
+   "uf": "PA",
+   "telefone": "(92) 3544-3837",
+   "tipo": "Pública",
+   "origem": "pasta",
+   "incluido": "2026-12-17"
+  },
+  {
    "nome": "NJ de S Magalhães",
    "cnpj": "29.671.538/0001-00",
    "rua": "Rua 24 de Dezembro, n. 2376",
@@ -1599,6 +1612,19 @@
    "telefone": "",
    "tipo": "Privada",
    "origem": "planilha"
+  },
+  {
+   "nome": "Drogaria Rio Mais Saúde LTDA",
+   "cnpj": "45.953.299/0001-37",
+   "rua": "Estrada do Mendanha, 5497",
+   "bairro": "Campo Grande",
+   "cep": "23095-842",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "telefone": "(21) 96713-5990",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-17"
   },
   {
    "nome": "Raia Drogasil S/A (195 - Copacabana)",
