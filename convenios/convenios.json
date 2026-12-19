@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-18T05:13:30-03:00",
- "total": 260,
+ "atualizado": "2026-12-19T05:13:22-03:00",
+ "total": 261,
  "locais": [
   {
    "nome": "Ana Paula Maciel dos Santos LTDA (Farmácia do Trabalhador / Pague Menos)",
@@ -124,6 +124,19 @@
    "telefone": "(71) 3307-8601",
    "tipo": "Pública",
    "origem": "planilha"
+  },
+  {
+   "nome": "Irmãos Mattar & Cia. S.A.",
+   "cnpj": "25.102.146/0291-50",
+   "rua": "Avenida Juracy Magalhães",
+   "bairro": "Centro",
+   "cep": "45023-490",
+   "cidade": "Vitória da Conquista",
+   "uf": "BA",
+   "telefone": "",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-19"
   },
   {
    "nome": "Drogaria da Região",
