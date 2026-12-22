@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-21T05:13:03-03:00",
- "total": 261,
+ "atualizado": "2026-12-22T05:13:10-03:00",
+ "total": 263,
  "locais": [
   {
    "nome": "Ana Paula Maciel dos Santos LTDA (Farmácia do Trabalhador / Pague Menos)",
@@ -950,6 +950,19 @@
    "origem": "planilha"
   },
   {
+   "nome": "Empreendimento Farmacêutico Locateli",
+   "cnpj": "10.404.780/0001-99",
+   "rua": "Rua Almirante Barroso, n. 440",
+   "bairro": "Aeroporto",
+   "cep": "78110-046",
+   "cidade": "Várzea Grande",
+   "uf": "MT",
+   "telefone": "3686-8000",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-22"
+  },
+  {
    "nome": "Fundo Municipal de Saúde de Cumaru do Norte",
    "cnpj": "11.406.652/0001-47",
    "rua": "Avenida das Nações, n. S/N",
@@ -1239,6 +1252,19 @@
    "telefone": "(46) 3547-2573",
    "tipo": "Pública",
    "origem": "planilha"
+  },
+  {
+   "nome": "Secretaria Municipal de Saúde de Ampére",
+   "cnpj": "77.817.054/0001-79",
+   "rua": "Rua Arthur Krindges, n. 572",
+   "bairro": "Centro",
+   "cep": "85640-000",
+   "cidade": "Ampére",
+   "uf": "PR",
+   "telefone": "",
+   "tipo": "Pública",
+   "origem": "pasta",
+   "incluido": "2026-12-22"
   },
   {
    "nome": "Farmácia da UBS São Luiz",
