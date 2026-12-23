@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-22T05:13:10-03:00",
- "total": 263,
+ "atualizado": "2026-12-23T05:13:13-03:00",
+ "total": 265,
  "locais": [
   {
    "nome": "Ana Paula Maciel dos Santos LTDA (Farmácia do Trabalhador / Pague Menos)",
@@ -2280,6 +2280,19 @@
    "origem": "planilha"
   },
   {
+   "nome": "Drogaria Gomes Lima LTDA ME",
+   "cnpj": "23.275.674/0001-02",
+   "rua": "Rua Pégaso, 179",
+   "bairro": "Jardim do Colégio",
+   "cep": "06815-400",
+   "cidade": "Embu das Artes",
+   "uf": "SP",
+   "telefone": "(11) 96068-8757",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-23"
+  },
+  {
    "nome": "Drogaria JD Mimas",
    "cnpj": "26.391.928/0001-38",
    "rua": "R. Santa Eliza, n. 886",
@@ -3149,6 +3162,19 @@
    "telefone": "(11) 4137-3520",
    "tipo": "Privada",
    "origem": "planilha"
+  },
+  {
+   "nome": "Kert Indústria e Comércio de Cosméticos LTDA",
+   "cnpj": "01.012.826/0001-33",
+   "rua": "Rua Antônio Antenor Nogueira, 55/85",
+   "bairro": "Jardim Três Marias",
+   "cep": "06790-030",
+   "cidade": "Taboão da Serra",
+   "uf": "SP",
+   "telefone": "(11) 4788-1920",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-23"
   },
   {
    "nome": "Prefeitura de Taboão da Serra",
