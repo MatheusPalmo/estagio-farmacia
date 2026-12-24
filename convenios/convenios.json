@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-23T05:13:13-03:00",
- "total": 265,
+ "atualizado": "2026-12-24T05:14:09-03:00",
+ "total": 266,
  "locais": [
   {
    "nome": "Ana Paula Maciel dos Santos LTDA (Farmácia do Trabalhador / Pague Menos)",
@@ -2595,6 +2595,19 @@
    "telefone": "(11) 3592-3027",
    "tipo": "Privada",
    "origem": "planilha"
+  },
+  {
+   "nome": "Drogaria Sj Veloso LTDA",
+   "cnpj": "",
+   "rua": "AV. BENEDITO ALVES TURIBIO, n. 522",
+   "bairro": "Veloso",
+   "cep": "06160-002",
+   "cidade": "Osasco",
+   "uf": "SP",
+   "telefone": "(11) 97832-7502",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-24"
   },
   {
    "nome": "Pro- Pharmacos Farmácia LTDA",
