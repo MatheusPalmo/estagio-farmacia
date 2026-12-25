@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-24T05:14:09-03:00",
- "total": 266,
+ "atualizado": "2026-12-25T05:15:04-03:00",
+ "total": 268,
  "locais": [
   {
    "nome": "Ana Paula Maciel dos Santos LTDA (Farmácia do Trabalhador / Pague Menos)",
@@ -2488,6 +2488,19 @@
    "incluido": "2026-12-16"
   },
   {
+   "nome": "Serv. Soc. Constr. Civil Est. SP",
+   "cnpj": "61.687.356/0014-54",
+   "rua": "",
+   "bairro": "Embu-Mirim",
+   "cep": "06854-000",
+   "cidade": "Itapecerica da Serra",
+   "uf": "SP",
+   "telefone": "4668-8982",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-25"
+  },
+  {
    "nome": "SOS Farma LTDA",
    "cnpj": "57.306.450/0001-70",
    "rua": "Rua Almerindo Pereira Bueno, n. 1107 – Loja 1",
@@ -3043,6 +3056,19 @@
    "telefone": "",
    "tipo": "Privada",
    "origem": "planilha"
+  },
+  {
+   "nome": "Pimentel Ferreira Farmácia LTDA",
+   "cnpj": "57.308.290/0001-52",
+   "rua": "AVENIDA PRESIDENTE JOHN KENNEDY, 945",
+   "bairro": "Cidade Alto",
+   "cep": "",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "telefone": "(12) 54258-6332",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-25"
   },
   {
    "nome": "Prefeitura do Município de São Paulo (UBS Elisa Maria I)",
