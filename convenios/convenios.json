@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-25T05:15:04-03:00",
- "total": 268,
+ "atualizado": "2026-12-26T05:13:01-03:00",
+ "total": 269,
  "locais": [
   {
    "nome": "Ana Paula Maciel dos Santos LTDA (Farmácia do Trabalhador / Pague Menos)",
@@ -1761,6 +1761,19 @@
    "telefone": "(51) 365-1062",
    "tipo": "Pública",
    "origem": "planilha"
+  },
+  {
+   "nome": "Reynaldo S. Cidade Soc. Farm. LTDA",
+   "cnpj": "",
+   "rua": "CEL. CORIOLANO CASTRO, 1055",
+   "bairro": "Centro",
+   "cep": "96570-000",
+   "cidade": "Caçapava do Sul",
+   "uf": "RS",
+   "telefone": "(55) 99902-8093",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-26"
   },
   {
    "nome": "Reynaldo S. Cidade Soc. Farm; LTDA",
