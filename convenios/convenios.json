@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-29T05:12:46-03:00",
- "total": 269,
+ "atualizado": "2026-12-30T05:13:20-03:00",
+ "total": 272,
  "locais": [
   {
    "nome": "Ana Paula Maciel dos Santos LTDA (Farmácia do Trabalhador / Pague Menos)",
@@ -233,6 +233,19 @@
    "telefone": "(22) 99861-8987",
    "tipo": "Privada",
    "origem": "planilha"
+  },
+  {
+   "nome": "Drogaria Neise LTDA",
+   "cnpj": "36.320.414/0002-26",
+   "rua": "Rua Bernardo Horta, 268",
+   "bairro": "Santo Antônio",
+   "cep": "29300-495",
+   "cidade": "Cachoeiro de Itapemirim",
+   "uf": "ES",
+   "telefone": "(28) 98115-1479",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-30"
   },
   {
    "nome": "Drogaria Paiz",
@@ -1666,6 +1679,19 @@
    "incluido": "2026-12-17"
   },
   {
+   "nome": "Instituto de Tecnologia em Imunobiológicos – Bio-Manguinhos",
+   "cnpj": "33.781.055/0015-30",
+   "rua": "Av. Brasil, 4365",
+   "bairro": "Manguinhos",
+   "cep": "21040-900",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "telefone": "(21) 99107-2162",
+   "tipo": "Pública",
+   "origem": "pasta",
+   "incluido": "2026-12-30"
+  },
+  {
    "nome": "Raia Drogasil S/A (195 - Copacabana)",
    "cnpj": "",
    "rua": "Rua Ministro Viveiros de Castro, n. 46",
@@ -2316,6 +2342,19 @@
    "telefone": "(11) 4704-0308",
    "tipo": "Privada",
    "origem": "planilha"
+  },
+  {
+   "nome": "Libbs Indústria Farmacêutica",
+   "cnpj": "61.230.314/0001-75",
+   "rua": "Rua Alberto Correia Francfort, 88",
+   "bairro": "Vista Alegre",
+   "cep": "06807-460",
+   "cidade": "Embu das Artes",
+   "uf": "SP",
+   "telefone": "(11) 99918-9693",
+   "tipo": "Privada",
+   "origem": "pasta",
+   "incluido": "2026-12-30"
   },
   {
    "nome": "Magaly Drogaria LTDA",
